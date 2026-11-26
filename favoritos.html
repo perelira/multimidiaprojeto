@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Infantil - Favoritos</title>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app-container favorites-page">
+
+    <!-- CABEÇALHO FAVORITOS + BOTÕES LARANJAS -->
+    <header class="fav-header">
+      <h1 id="favMainTitle" title="Duplo clique para resetar dados de teste">Favoritos</h1>
+
+      <div class="fav-toolbar">
+        <button type="button" class="btn-fav-tool" id="btnCriarLista">
+          <i class="ph-bold ph-plus"></i> Criar Lista
+        </button>
+        <button type="button" class="btn-fav-tool" id="btnEditarListas">
+          <i class="ph ph-note-pencil"></i> Editar
+        </button>
+        <button type="button" class="btn-fav-tool" id="btnRemoverItens">
+          <i class="ph ph-trash"></i> Remover
+        </button>
+      </div>
+
+      <!-- Barra de confirmação que aparece no modo Remover -->
+      <div class="remove-action-bar" id="removeActionBar" style="display: none;">
+        <span id="selectedCountText">Selecione itens ou apague uma lista</span>
+        <div class="remove-btns">
+          <button type="button" class="btn-cancel-remove" id="btnCancelarRemocao">Cancelar</button>
+          <button type="button" class="btn-confirm-remove" id="btnConfirmarRemocao">Excluir</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEÇÃO 1: MEUS FAVORITOS (Dedicada aos desenhos marcados com estrelinha) -->
+    <section class="fav-list-section" id="favoritosDiretosSection">
+      <h2>Meus Favoritos:</h2>
+      <div class="fav-grid" id="favoritosDiretosGrid"></div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- SEÇÃO 2: LISTAS PERSONALIZADAS (Dedicada ao botão Salvar) -->
+    <div id="listasContainer"></div>
+
+  </main>
+
+  <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <i class="ph-fill ph-house"></i>
+      <span>INÍCIO</span>
+    </a>
+    <a href="busca.html" class="nav-item">
+      <i class="ph ph-magnifying-glass"></i>
+      <span>BUSCA</span>
+    </a>
+    <a href="descobertas.html" class="nav-item">
+      <i class="ph ph-slideshow"></i>
+      <span>DESCOBERTAS</span>
+    </a>
+    <a href="favoritos.html" class="nav-item active">
+      <i class="ph-fill ph-star"></i>
+      <span>FAVORITOS</span>
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    let modoRemocao = false;
+    let selecionadosParaRemover = []; // formato: "fav|desenhoId" ou "listaId|desenhoId"
+
+    const favoritosDiretosGrid = document.getElementById("favoritosDiretosGrid");
+    const listasContainer = document.getElementById("listasContainer");
+    const removeActionBar = document.getElementById("removeActionBar");
+    const selectedCountText = document.getElementById("selectedCountText");
+    const btnRemoverItens = document.getElementById("btnRemoverItens");
+
+    function renderizarTelaCompleta() {
+      const data = getAppData();
+
+      // 1. RENDERIZA A SEÇÃO DEDICADA "MEUS FAVORITOS"
+      favoritosDiretosGrid.innerHTML = "";
+      if (data.favoritosIds.length === 0) {
+        favoritosDiretosGrid.innerHTML = `<p style="grid-column: 1 / -1; color: #a1a1aa; font-size: 0.78rem;">Nenhum desenho favoritado com estrela ainda.</p>`;
+      } else {
+        data.favoritosIds.forEach((desenhoId) => {
+          const desenho = CATALOGO[desenhoId];
+          if (!desenho) return;
+
+          const chave = `fav|${desenhoId}`;
+          const marcado = selecionadosParaRemover.includes(chave);
+
+          const card = document.createElement("div");
+          card.className = `fav-card ${modoRemocao ? 'selectable' : ''} ${marcado ? 'selected' : ''}`;
+          card.innerHTML = `
+            <img src="${desenho.imagem}" alt="${desenho.titulo}">
+            <span class="fav-corner-star"><i class="ph-fill ph-star"></i></span>
+            ${modoRemocao ? `<span class="select-checkbox">${marcado ? '<i class="ph-bold ph-check"></i>' : ''}</span>` : ''}
+          `;
+
+          card.addEventListener("click", () => {
+            if (modoRemocao) {
+              const pos = selecionadosParaRemover.indexOf(chave);
+              if (pos === -1) selecionadosParaRemover.push(chave);
+              else selecionadosParaRemover.splice(pos, 1);
+              atualizarTextoSelecao();
+              renderizarTelaCompleta();
+            } else if (desenho.pronto) {
+              window.location.href = desenho.link;
+            }
+          });
+
+          favoritosDiretosGrid.appendChild(card);
+        });
+      }
+
+      // 2. RENDERIZA AS LISTAS ABAIXO
+      listasContainer.innerHTML = "";
+
+      if (data.listas.length === 0) {
+        listasContainer.innerHTML = `<p style="text-align:center;color:#a1a1aa;font-size:0.82rem;margin-top:16px;">Nenhuma lista criada. Clique em "+ Criar Lista" acima.</p>`;
+        return;
+      }
+
+      data.listas.forEach((lista, index) => {
+        if (index > 0) {
+          const hr = document.createElement("hr");
+          hr.className = "section-divider";
+          listasContainer.appendChild(hr);
+        }
+
+        const section = document.createElement("section");
+        section.className = "fav-list-section";
+
+        const listHeader = document.createElement("div");
+        listHeader.className = "fav-list-header";
+
+        const h2 = document.createElement("h2");
+        h2.textContent = lista.nome;
+        listHeader.appendChild(h2);
+
+        if (modoRemocao) {
+          const btnDelList = document.createElement("button");
+          btnDelList.type = "button";
+          btnDelList.className = "btn-delete-entire-list";
+          btnDelList.innerHTML = `<i class="ph-bold ph-trash"></i> Apagar lista`;
+          btnDelList.addEventListener("click", () => {
+            const db = getAppData();
+            db.listas = db.listas.filter(l => l.id !== lista.id);
+            saveAppData(db);
+            selecionadosParaRemover = selecionadosParaRemover.filter(c => !c.startsWith(lista.id + "|"));
+            atualizarTextoSelecao();
+            renderizarTelaCompleta();
+            mostrarToast("Lista apagada!");
+          });
+          listHeader.appendChild(btnDelList);
+        }
+
+        section.appendChild(listHeader);
+
+        const grid = document.createElement("div");
+        grid.className = "fav-grid";
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "fav-add-card";
+        addBtn.innerHTML = `<i class="ph-bold ph-plus"></i>`;
+        addBtn.addEventListener("click", () => abrirModalAdicionarNaLista(lista.id));
+        grid.appendChild(addBtn);
+
+        lista.itens.forEach((desenhoId) => {
+          const desenho = CATALOGO[desenhoId];
+          if (!desenho) return;
+
+          const chave = `${lista.id}|${desenhoId}`;
+          const marcado = selecionadosParaRemover.includes(chave);
+
+          const card = document.createElement("div");
+          card.className = `fav-card ${modoRemocao ? 'selectable' : ''} ${marcado ? 'selected' : ''}`;
+
+          card.innerHTML = `
+            <img src="${desenho.imagem}" alt="${desenho.titulo}">
+            ${modoRemocao ? `<span class="select-checkbox">${marcado ? '<i class="ph-bold ph-check"></i>' : ''}</span>` : ''}
+          `;
+
+          card.addEventListener("click", () => {
+            if (modoRemocao) {
+              const pos = selecionadosParaRemover.indexOf(chave);
+              if (pos === -1) selecionadosParaRemover.push(chave);
+              else selecionadosParaRemover.splice(pos, 1);
+              atualizarTextoSelecao();
+              renderizarTelaCompleta();
+            } else if (desenho.pronto) {
+              window.location.href = desenho.link;
+            }
+          });
+
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        listasContainer.appendChild(section);
+      });
+    }
+
+    function atualizarTextoSelecao() {
+      const qtd = selecionadosParaRemover.length;
+      selectedCountText.textContent = qtd === 0
+        ? "Selecione itens ou apague uma lista"
+        : `${qtd} item(ns) selecionado(s)`;
+    }
+
+    document.getElementById("btnCriarLista").addEventListener("click", () => {
+      abrirModalCriarLista(() => renderizarTelaCompleta());
+    });
+
+    document.getElementById("btnEditarListas").addEventListener("click", () => {
+      const data = getAppData();
+      if (data.listas.length === 0) return;
+
+      fecharModais();
+      const overlay = document.createElement("div");
+      overlay.className = "modal-overlay active";
+      overlay.id = "modalOverlay";
+
+      const inputsHTML = data.listas.map((lista) => `
+        <div class="edit-list-item">
+          <input type="text" class="modal-input edit-input" data-lista-id="${lista.id}" value="${lista.nome.replace(':', '')}">
+        </div>
+      `).join("");
+
+      overlay.innerHTML = `
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3>Editar nome das listas</h3>
+            <button type="button" class="modal-close" id="closeModalBtn"><i class="ph-bold ph-x"></i></button>
+          </div>
+          <div class="modal-body">${inputsHTML}</div>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="cancelEditBtn">Cancelar</button>
+            <button type="button" class="btn-primary" id="saveEditBtn">Salvar alterações</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      document.getElementById("closeModalBtn").addEventListener("click", fecharModais);
+      document.getElementById("cancelEditBtn").addEventListener("click", fecharModais);
+
+      document.getElementById("saveEditBtn").addEventListener("click", () => {
+        const db = getAppData();
+        overlay.querySelectorAll(".edit-input").forEach((inp) => {
+          const novoNome = inp.value.trim();
+          const listaObj = db.listas.find(l => l.id === inp.dataset.listaId);
+          if (listaObj && novoNome) {
+            listaObj.nome = novoNome.endsWith(":") ? novoNome : `${novoNome}:`;
+          }
+        });
+        saveAppData(db);
+        fecharModais();
+        renderizarTelaCompleta();
+        mostrarToast("Nomes atualizados!");
+      });
+    });
+
+    btnRemoverItens.addEventListener("click", () => {
+      modoRemocao = !modoRemocao;
+      selecionadosParaRemover = [];
+      removeActionBar.style.display = modoRemocao ? "flex" : "none";
+      btnRemoverItens.classList.toggle("active-mode", modoRemocao);
+      atualizarTextoSelecao();
+      renderizarTelaCompleta();
+    });
+
+    document.getElementById("btnCancelarRemocao").addEventListener("click", () => {
+      modoRemocao = false;
+      selecionadosParaRemover = [];
+      removeActionBar.style.display = "none";
+      btnRemoverItens.classList.remove("active-mode");
+      renderizarTelaCompleta();
+    });
+
+    document.getElementById("btnConfirmarRemocao").addEventListener("click", () => {
+      if (selecionadosParaRemover.length === 0) return;
+      const db = getAppData();
+
+      selecionadosParaRemover.forEach((chave) => {
+        const [origem, desenhoId] = chave.split("|");
+        if (origem === "fav") {
+          db.favoritosIds = db.favoritosIds.filter(id => id !== desenhoId);
+        } else {
+          const listaObj = db.listas.find(l => l.id === origem);
+          if (listaObj) {
+            listaObj.itens = listaObj.itens.filter(id => id !== desenhoId);
+          }
+        }
+      });
+
+      saveAppData(db);
+      modoRemocao = false;
+      selecionadosParaRemover = [];
+      removeActionBar.style.display = "none";
+      btnRemoverItens.classList.remove("active-mode");
+      renderizarTelaCompleta();
+      mostrarToast("Itens removidos!");
+    });
+
+    function abrirModalAdicionarNaLista(listaId) {
+      const db = getAppData();
+      const listaObj = db.listas.find(l => l.id === listaId);
+      if (!listaObj) return;
+
+      fecharModais();
+      const overlay = document.createElement("div");
+      overlay.className = "modal-overlay active";
+      overlay.id = "modalOverlay";
+
+      const opcoesHTML = Object.values(CATALOGO).map((item) => {
+        const jaNaLista = listaObj.itens.includes(item.id);
+        return `
+          <button type="button" class="modal-list-option ${jaNaLista ? 'saved' : ''}" data-desenho-id="${item.id}">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img src="${item.imagem}" alt="" style="width:30px;height:42px;object-fit:cover;border-radius:4px;">
+              <span>${item.titulo}</span>
+            </div>
+            <i class="ph-fill ${jaNaLista ? 'ph-check-circle' : 'ph-plus-circle'}"></i>
+          </button>
+        `;
+      }).join("");
+
+      overlay.innerHTML = `
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3>Gerenciar "${listaObj.nome.replace(':', '')}"</h3>
+            <button type="button" class="modal-close" id="closeModalBtn"><i class="ph-bold ph-x"></i></button>
+          </div>
+          <div class="modal-body" style="max-height: 320px; overflow-y: auto;">
+            ${opcoesHTML}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-primary" id="doneManageBtn">Concluir</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      document.getElementById("closeModalBtn").addEventListener("click", fecharModais);
+      document.getElementById("doneManageBtn").addEventListener("click", fecharModais);
+
+      overlay.querySelectorAll(".modal-list-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const desenhoId = btn.dataset.desenhoId;
+          const dataAtual = getAppData();
+          const alvo = dataAtual.listas.find(l => l.id === listaId);
+          if (!alvo) return;
+
+          const idx = alvo.itens.indexOf(desenhoId);
+          const icon = btn.querySelector("i");
+
+          if (idx === -1) {
+            alvo.itens.push(desenhoId);
+            btn.classList.add("saved");
+            icon.className = "ph-fill ph-check-circle";
+          } else {
+            alvo.itens.splice(idx, 1);
+            btn.classList.remove("saved");
+            icon.className = "ph-fill ph-plus-circle";
+          }
+
+          saveAppData(dataAtual);
+          renderizarTelaCompleta();
+        });
+      });
+    }
+
+    document.getElementById("favMainTitle").addEventListener("dblclick", () => {
+      resetAppData();
+      renderizarTelaCompleta();
+      mostrarToast("Cenário de teste resetado!");
+    });
+
+    renderizarTelaCompleta();
+  </script>
+
+</body>
+</html>
