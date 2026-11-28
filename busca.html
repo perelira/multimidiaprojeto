@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Infantil - Busca</title>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app-container search-page">
+
+    <!-- BARRA DE PESQUISA REAL E DROPDOWN -->
+    <header class="search-header">
+      <div class="search-wrapper" id="searchWrapper">
+        <div class="search-bar" id="searchBar">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-real-input"
+            placeholder="PESQUISA POR “DESENHOS ANIMADOS 3D”"
+            autocomplete="off"
+          >
+          <button type="button" class="search-icon-btn" id="searchIconBtn" aria-label="Pesquisar">
+            <i class="ph-bold ph-magnifying-glass"></i>
+          </button>
+        </div>
+
+        <!-- Caixa suspensa com sugestões filtradas em tempo real -->
+        <div class="search-dropdown" id="searchDropdown">
+          <ul class="suggestion-list" id="suggestionList"></ul>
+        </div>
+      </div>
+
+      <!-- LINHA DE FILTROS -->
+      <div class="filters-row" id="filtersRow">
+        <button type="button" class="filter-settings-btn" aria-label="Filtros">
+          <i class="ph-bold ph-sliders-horizontal"></i>
+        </button>
+
+        <div class="carousel filter-carousel">
+          <button type="button" class="filter-pill">EDUCATIVOS</button>
+          <button type="button" class="filter-pill">NA NETFLIX</button>
+          <button type="button" class="filter-pill">CLÁSSICOS</button>
+          <button type="button" class="filter-pill">DISNEY PLUS</button>
+          <button type="button" class="filter-pill">ANIMES</button>
+          <button type="button" class="filter-pill">AVENTURA</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO PADRÃO DA TELA DE BUSCA: APENAS "EM ALTA" COM 9 CARDS -->
+    <div id="defaultSearchContent">
+      <section class="category-section trending-section">
+        <h2>Em alta</h2>
+        <div class="trending-grid">
+          <div class="grid-card"><img src="images/vizinho.jpg" alt="Os Vizinhos Green"></div>
+          <div class="grid-card"><img src="images/rectangle-25-148.png" alt="Bob Esponja"></div>
+          <div class="grid-card"><img src="images/rectangle-28-149.png" alt="Patrulha Canina"></div>
+          <div class="grid-card"><img src="images/rectangle-23-151.png" alt="A Casa do Mickey Mouse"></div>
+          <div class="grid-card"><img src="images/rectangle-26-152.png" alt="Peppa Pig"></div>
+          <div class="grid-card"><img src="images/rectangle-29-153.png" alt="The Creature Cases"></div>
+          <div class="grid-card"><img src="images/sete.jpg" alt="Sete Refúgios"></div>
+          <div class="grid-card"><img src="images/rectangle-25-159.png" alt="As Aventuras de Tita"></div>
+          <div class="grid-card"><img src="images/hora.jpg" alt="Hora de Aventura"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ÁREA DE RESULTADOS DA BUSCA (Aparece ao buscar) -->
+    <section class="category-section search-results-section" id="searchResultsSection" style="display: none;">
+      <div class="results-header-row">
+        <h2 id="resultsTitle">Resultados da busca:</h2>
+        <button type="button" class="btn-clear-search" id="btnClearSearch">Limpar</button>
+      </div>
+      <div class="trending-grid" id="searchResultsGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <i class="ph-fill ph-house"></i>
+      <span>INÍCIO</span>
+    </a>
+    <a href="busca.html" class="nav-item active">
+      <i class="ph-bold ph-magnifying-glass"></i>
+      <span>BUSCA</span>
+    </a>
+    <a href="descobertas.html" class="nav-item">
+      <i class="ph ph-slideshow"></i>
+      <span>DESCOBERTAS</span>
+    </a>
+    <a href="favoritos.html" class="nav-item">
+      <i class="ph-fill ph-star"></i>
+      <span>FAVORITOS</span>
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+ <script>
+    const DESENHOS_BUSCA = [
+      CATALOGO.bluey,
+      CATALOGO.monica,
+      CATALOGO.galinha
+    ];
+
+    const searchWrapper = document.getElementById('searchWrapper');
+    const searchInput = document.getElementById('searchInput');
+    const searchIconBtn = document.getElementById('searchIconBtn');
+    const suggestionList = document.getElementById('suggestionList');
+    const filtersRow = document.getElementById('filtersRow');
+    const defaultSearchContent = document.getElementById('defaultSearchContent');
+    const searchResultsSection = document.getElementById('searchResultsSection');
+    const searchResultsGrid = document.getElementById('searchResultsGrid');
+    const resultsTitle = document.getElementById('resultsTitle');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+
+    function normalizarTexto(texto) {
+      return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function filtrarDesenhos(termo) {
+      const t = normalizarTexto(termo.trim());
+      if (!t) return [];
+      return DESENHOS_BUSCA.filter(d => normalizarTexto(d.titulo).includes(t));
+    }
+
+    function renderizarSugestoes(termo) {
+      if (!termo.trim()) {
+        suggestionList.innerHTML = '';
+        searchWrapper.classList.remove('open');
+        return;
+      }
+
+      const encontrados = filtrarDesenhos(termo);
+      if (encontrados.length === 0) {
+        suggestionList.innerHTML = `<li class="no-suggestion">Nenhum desenho encontrado</li>`;
+        return;
+      }
+
+      suggestionList.innerHTML = encontrados.map(item => `
+        <li data-id="${item.id}">
+          <i class="ph ph-lightbulb"></i>
+          <span>${item.titulo}</span>
+        </li>
+      `).join('');
+
+      suggestionList.querySelectorAll('li[data-id]').forEach(li => {
+        li.addEventListener('click', () => {
+          const item = CATALOGO[li.dataset.id];
+          searchInput.value = item.titulo;
+          searchWrapper.classList.remove('open');
+          executarBusca(item.titulo);
+        });
+      });
+    }
+
+    function executarBusca(termo) {
+      const texto = termo.trim();
+      searchWrapper.classList.remove('open');
+
+      if (!texto) {
+        restaurarTelaBusca();
+        return;
+      }
+
+      // Salva o progresso da busca no sessionStorage
+      sessionStorage.setItem("termoBuscaAtual", texto);
+      sessionStorage.setItem("buscaExecutada", "true");
+
+      const encontrados = filtrarDesenhos(texto);
+
+      filtersRow.style.display = 'none';
+      defaultSearchContent.style.display = 'none';
+      searchResultsSection.style.display = 'block';
+      resultsTitle.textContent = `Resultados para "${texto}":`;
+
+      if (encontrados.length === 0) {
+        searchResultsGrid.innerHTML = `<p style="grid-column: 1 / -1; color: #a1a1aa; font-size: 0.85rem;">Nenhum resultado encontrado.</p>`;
+        return;
+      }
+
+      searchResultsGrid.innerHTML = encontrados.map(item => `
+        <div class="grid-card result-card" data-id="${item.id}" style="cursor: pointer;">
+          <img src="${item.imagem}" alt="${item.titulo}">
+        </div>
+      `).join('');
+
+      searchResultsGrid.querySelectorAll('.result-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const item = CATALOGO[card.dataset.id];
+          if (item.pronto) {
+            sessionStorage.setItem("ultimaPaginaDaBusca", item.link);
+            window.location.href = item.link;
+          } else {
+            mostrarToast(`Tela de "${item.titulo}" será criada no próximo passo!`);
+          }
+        });
+      });
+    }
+
+    function restaurarTelaBusca() {
+      searchInput.value = '';
+      suggestionList.innerHTML = '';
+      sessionStorage.removeItem("termoBuscaAtual");
+      sessionStorage.removeItem("buscaExecutada");
+      searchWrapper.classList.remove('open');
+      filtersRow.style.display = 'flex';
+      defaultSearchContent.style.display = 'block';
+      searchResultsSection.style.display = 'none';
+    }
+
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim() !== '') {
+        searchWrapper.classList.add('open');
+        renderizarSugestoes(searchInput.value);
+      } else {
+        searchWrapper.classList.remove('open');
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      const valor = searchInput.value;
+      if (valor.trim() === '') {
+        suggestionList.innerHTML = '';
+        sessionStorage.removeItem("termoBuscaAtual");
+        sessionStorage.removeItem("buscaExecutada");
+        searchWrapper.classList.remove('open');
+        filtersRow.style.display = 'flex';
+        defaultSearchContent.style.display = 'block';
+        searchResultsSection.style.display = 'none';
+      } else {
+        sessionStorage.setItem("termoBuscaAtual", valor);
+        searchWrapper.classList.add('open');
+        renderizarSugestoes(valor);
+      }
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        executarBusca(searchInput.value);
+      }
+    });
+
+    searchIconBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (searchInput.value.trim() !== '') {
+        executarBusca(searchInput.value);
+      } else {
+        searchWrapper.classList.remove('open');
+        searchInput.focus();
+      }
+    });
+
+    btnClearSearch.addEventListener('click', restaurarTelaBusca);
+
+    // Restaura automaticamente a pesquisa anterior ao voltar para a aba Busca
+    const termoSalvo = sessionStorage.getItem("termoBuscaAtual");
+    const foiExecutada = sessionStorage.getItem("buscaExecutada") === "true";
+    if (termoSalvo) {
+      searchInput.value = termoSalvo;
+      if (foiExecutada) {
+        executarBusca(termoSalvo);
+      }
+    }
+  </script>
+
+</body>
+</html>

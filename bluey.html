@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Infantil - Bluey</title>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app-container detail-page">
+
+  <!-- BANNER SUPERIOR -->
+    <div class="detail-banner">
+      <button type="button" class="btn-back-banner" onclick="voltarPaginaAnterior()" aria-label="Voltar">
+        <i class="ph-bold ph-arrow-left"></i>
+      </button>
+      <img src="images/rectangle-44-196.png" alt="Banner Bluey">
+      <div class="detail-banner-gradient"></div>
+    </div>
+
+    <!-- CABEÇALHO DO DESENHO -->
+    <section class="detail-header-section">
+      <div class="detail-top-row">
+        <div class="detail-poster">
+          <img src="images/rectangle-7-199.png" alt="Capa Bluey">
+        </div>
+
+        <div class="detail-info">
+          <div class="detail-title-row">
+            <h1>Bluey</h1>
+            <span class="age-badge l">L</span>
+          </div>
+
+          <div class="detail-rating">
+            <span class="score">4.8</span>
+            <div class="stars">
+              <i class="ph-fill ph-star"></i>
+              <i class="ph-fill ph-star"></i>
+              <i class="ph-fill ph-star"></i>
+              <i class="ph-fill ph-star"></i>
+              <i class="ph-fill ph-star"></i>
+            </div>
+            <span class="reviews">(6.835)</span>
+          </div>
+
+          <p class="detail-synopsis">
+            Uma adorável e incansável cachorrinha Blue Heeler de seis anos que vive com o pai, a mãe e a irmãzinha de quatro anos, Bingo. Em cada episódio, Bluey usa sua energia ilimitada para brincar em jogos elaborados que se desenrolam de forma imprevisível e hilária.
+          </p>
+        </div>
+      </div>
+
+      <!-- BOTÕES DE AÇÃO -->
+      <div class="action-buttons">
+        <a href="https://www.youtube.com/watch?v=2ZtG5Ba6iT0" target="_blank" rel="noopener noreferrer" class="btn-primary btn-link">
+          <i class="ph-fill ph-play"></i> TRAILER
+        </a>
+        <button type="button" class="btn-primary" id="btnFavBluey">
+          <i class="ph-fill ph-star"></i> FAVORITAR
+        </button>
+        <button type="button" class="btn-primary" id="btnSaveBluey">
+          <i class="ph-bold ph-list-plus"></i> SALVAR
+        </button>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- ONDE ASSISTIR / EPISÓDIOS -->
+    <section class="detail-section">
+      <h2>Onde assistir?</h2>
+      <p class="sub-label">Temporadas disponíveis:</p>
+      <div class="seasons-row" id="seasonsRow">
+        <button type="button" class="season-pill" data-season="T1">T1</button>
+        <button type="button" class="season-pill" data-season="T2">T2</button>
+        <button type="button" class="season-pill" data-season="T3">T3</button>
+      </div>
+
+      <!-- Carrossel de Episódios (abre ao clicar em T1, T2 ou T3) -->
+      <div class="episodes-drawer" id="episodesDrawer">
+        <div class="carousel episodes-carousel" id="episodesCarousel"></div>
+      </div>
+    </section>
+
+   <hr class="section-divider">
+
+    <!-- GUIA DOS PAIS -->
+    <section class="detail-section">
+      <h2>Guia dos pais</h2>
+      <div class="parent-guide-box">
+        <div class="guide-badge-large">L</div>
+        <ul class="guide-list">
+          <li><span class="bar bar-pink"></span> Sexo e nudez: Nenhum</li>
+          <li><span class="bar bar-red"></span> Violência e gore: Nenhum</li>
+          <li><span class="bar bar-yellow"></span> Profanação: Nenhum</li>
+          <li><span class="bar bar-purple"></span> Álcool, drogas e fumo: Nenhum</li>
+          <li><span class="bar bar-gray"></span> Cenas assustadoras e intensas: Nenhum</li>
+        </ul>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- AVALIE ESSE DESENHO + AVALIAÇÕES MAIS RECENTES -->
+    <section class="detail-section rate-section">
+      <h2 class="rate-title">Avalie esse desenho</h2>
+      <div class="interactive-stars" id="starRating">
+        <button type="button" class="star-btn" data-star="1" aria-label="Estrela 1"><i class="ph-fill ph-star"></i></button>
+        <button type="button" class="star-btn" data-star="2" aria-label="Estrela 2"><i class="ph-fill ph-star"></i></button>
+        <button type="button" class="star-btn" data-star="3" aria-label="Estrela 3"><i class="ph-fill ph-star"></i></button>
+        <button type="button" class="star-btn" data-star="4" aria-label="Estrela 4"><i class="ph-fill ph-star"></i></button>
+        <button type="button" class="star-btn" data-star="5" aria-label="Estrela 5"><i class="ph-fill ph-star"></i></button>
+      </div>
+      <p class="rate-hint" id="rateHintText">Toque na metade esquerda para 0,5 ou na direita para estrela cheia</p>
+    </section>
+
+    <section class="detail-section reviews-section">
+      <h2>Avaliações mais recentes</h2>
+      <div class="carousel reviews-carousel" id="reviewsCarousel"></div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- VÍDEOS -->
+    <section class="detail-section videos-section">
+      <h2>Vídeos</h2>
+
+      <a href="https://www.youtube.com/watch?v=1X2-2B0-x2E" target="_blank" rel="noopener noreferrer" class="featured-video-card">
+        <div class="featured-video-thumb">
+          <img src="images/trailer.webp" alt="Bluey | Trailer Oficial">
+        </div>
+        <span class="video-caption">Bluey | Trailer Oficial</span>
+      </a>
+
+      <div class="carousel videos-carousel">
+        <a href="https://www.youtube.com/watch?v=1X2-2B0-x2E" target="_blank" rel="noopener noreferrer" class="video-mini-card">
+          <div class="video-mini-thumb">
+            <img src="images/season.webp" alt="Bluey | Temporada 1">
+          </div>
+          <span class="video-caption">Bluey | Temporada 1</span>
+        </a>
+
+        <a href="https://www.youtube.com/watch?v=1X2-2B0-x2E" target="_blank" rel="noopener noreferrer" class="video-mini-card">
+          <div class="video-mini-thumb">
+            <img src="images/season3.webp" alt="Bluey | Temporada 3">
+          </div>
+          <span class="video-caption">Bluey | Temporada 3</span>
+        </a>
+
+        <a href="https://www.youtube.com/watch?v=1X2-2B0-x2E" target="_blank" rel="noopener noreferrer" class="video-mini-card">
+          <div class="video-mini-thumb">
+            <img src="images/bingo.webp" alt="Bluey e Bingo">
+          </div>
+          <span class="video-caption">Bluey e Bingo</span>
+        </a>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+      <!-- FOTOS (Grade 3x2 deslizável) -->
+    <section class="detail-section photos-section">
+      <h2>Fotos</h2>
+      <div class="carousel photos-grid-carousel">
+        <div class="photo-item"><img src="images/image-14-360.png" alt="Foto 1"></div>
+        <div class="photo-item"><img src="images/image-15-361.png" alt="Foto 2"></div>
+        <div class="photo-item"><img src="images/image-16-362.png" alt="Foto 3"></div>
+        <div class="photo-item"><img src="images/image-17-363.png" alt="Foto 4"></div>
+        <div class="photo-item"><img src="images/tengo.jpg" alt="Foto 5"></div>
+        <div class="photo-item"><img src="images/video.jpg" alt="Foto 6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <i class="ph-fill ph-house"></i>
+      <span>INÍCIO</span>
+    </a>
+    <a href="busca.html" class="nav-item">
+      <i class="ph ph-magnifying-glass"></i>
+      <span>BUSCA</span>
+    </a>
+    <a href="descobertas.html" class="nav-item">
+      <i class="ph ph-slideshow"></i>
+      <span>DESCOBERTAS</span>
+    </a>
+    <a href="favoritos.html" class="nav-item">
+      <i class="ph-fill ph-star"></i>
+      <span>FAVORITOS</span>
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    const DESENHO_ID = "bluey";
+    const starButtons = document.querySelectorAll('.star-btn');
+    const rateHintText = document.getElementById('rateHintText');
+    const reviewsCarousel = document.getElementById('reviewsCarousel');
+
+    function pintarEstrelas(nota) {
+      starButtons.forEach((btn) => {
+        const num = Number(btn.dataset.star);
+        const icon = btn.querySelector('i');
+
+        if (nota >= num) {
+          btn.classList.add('active');
+          icon.className = 'ph-fill ph-star';
+        } else if (nota >= num - 0.5) {
+          btn.classList.add('active');
+          icon.className = 'ph-fill ph-star-half';
+        } else {
+          btn.classList.remove('active');
+          icon.className = 'ph-fill ph-star';
+        }
+      });
+
+      if (nota > 0) {
+        rateHintText.textContent = `Sua nota: ${nota.toString().replace('.', ',')} de 5 estrelas (toque para editar)`;
+      } else {
+        rateHintText.textContent = "Toque na metade esquerda para 0,5 ou na direita para estrela cheia";
+      }
+    }
+
+    function renderizarAvaliacoes() {
+      const db = getAppData();
+      const lista = (db.avaliacoes && db.avaliacoes[DESENHO_ID]) || [];
+      const minhaNotaSalva = (db.minhaNota && db.minhaNota[DESENHO_ID]) || 0;
+
+      pintarEstrelas(minhaNotaSalva);
+
+      reviewsCarousel.innerHTML = lista.map((av) => `
+        <article class="review-card ${av.autor === 'Você' ? 'user-own-review' : ''}">
+          <div class="review-header">
+            <span class="avatar-circle"><i class="ph-fill ph-user"></i></span>
+            <span class="reviewer-name">${av.autor}</span>
+            <span class="review-score"><i class="ph-fill ph-star"></i> ${av.nota.toString().replace('.', ',')}</span>
+          </div>
+          <h3>${av.titulo}</h3>
+          <p>${av.texto}</p>
+        </article>
+      `).join('');
+    }
+
+    starButtons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const cliqueNaMetadeEsquerda = (e.clientX - rect.left) < (rect.width / 2);
+        const numEstrela = Number(btn.dataset.star);
+        const notaCalculada = cliqueNaMetadeEsquerda ? (numEstrela - 0.5) : numEstrela;
+
+        pintarEstrelas(notaCalculada);
+
+        abrirModalAvaliacao(
+          DESENHO_ID,
+          notaCalculada,
+          () => {
+            renderizarAvaliacoes();
+            reviewsCarousel.scrollLeft = 0;
+          },
+          () => {
+            renderizarAvaliacoes();
+          }
+        );
+      });
+    });
+
+    // Botões FAVORITAR e SALVAR
+    const btnFavBluey = document.getElementById("btnFavBluey");
+    const btnSaveBluey = document.getElementById("btnSaveBluey");
+
+    function atualizarBotoesBluey() {
+      if (isFavorito(DESENHO_ID)) {
+        btnFavBluey.classList.add("favorited-btn");
+        btnFavBluey.innerHTML = `<i class="ph-fill ph-star"></i> FAVORITADO`;
+      } else {
+        btnFavBluey.classList.remove("favorited-btn");
+        btnFavBluey.innerHTML = `<i class="ph-fill ph-star"></i> FAVORITAR`;
+      }
+
+      if (isSalvoEmAlgumaLista(DESENHO_ID)) {
+        btnSaveBluey.classList.add("favorited-btn");
+        btnSaveBluey.innerHTML = `<i class="ph-fill ph-check-circle"></i> SALVO`;
+      } else {
+        btnSaveBluey.classList.remove("favorited-btn");
+        btnSaveBluey.innerHTML = `<i class="ph-bold ph-list-plus"></i> SALVAR`;
+      }
+    }
+
+    btnFavBluey.addEventListener("click", () => {
+      const adicionou = toggleFavorito(DESENHO_ID);
+      atualizarBotoesBluey();
+      mostrarToast(adicionou ? "Bluey adicionado aos Favoritos!" : "Bluey removido dos Favoritos");
+    });
+
+    btnSaveBluey.addEventListener("click", () => {
+      abrirModalSalvarEmLista(DESENHO_ID);
+    });
+
+    window.addEventListener("appDataChanged", atualizarBotoesBluey);
+    atualizarBotoesBluey();
+    renderizarAvaliacoes();
+
+    // Carrossel de Episódios por Temporada (T1, T2, T3)
+    const EPISODIOS_POR_TEMPORADA = {
+      T1: ["7.6", "7.8", "7.7", "8.7", "7.6", "8.1", "7.9", "8.4", "7.6", "7.8", "8.2", "7.7", "8.5", "7.6", "8.9"],
+      T2: ["8.0", "7.9", "8.6", "7.7", "8.8", "7.8", "8.3", "9.1", "7.6", "8.2", "8.4", "7.9", "8.7", "8.1", "9.2"],
+      T3: ["8.3", "8.1", "8.9", "7.8", "8.5", "9.0", "8.2", "8.7", "7.9", "8.6", "9.3", "8.4", "8.8", "9.1", "9.5"]
+    };
+
+    const seasonButtons = document.querySelectorAll(".season-pill");
+    const episodesDrawer = document.getElementById("episodesDrawer");
+    const episodesCarousel = document.getElementById("episodesCarousel");
+    let temporadaAberta = null;
+
+    seasonButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const temporada = btn.dataset.season;
+
+        if (temporadaAberta === temporada) {
+          temporadaAberta = null;
+          btn.classList.remove("active");
+          episodesDrawer.classList.remove("open");
+          return;
+        }
+
+        temporadaAberta = temporada;
+        seasonButtons.forEach((b) => b.classList.toggle("active", b.dataset.season === temporada));
+
+        const notas = EPISODIOS_POR_TEMPORADA[temporada] || [];
+        episodesCarousel.innerHTML = notas
+          .map((nota, idx) => `<div class="episode-pill-card" title="Episódio ${idx + 1} - Nota ${nota}">${nota}</div>`)
+          .join("");
+
+        episodesCarousel.scrollLeft = 0;
+        episodesDrawer.classList.add("open");
+      });
+    });
+  </script>
+
+</body>
+</html>
